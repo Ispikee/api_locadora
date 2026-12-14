@@ -1,0 +1,178 @@
+### =====================================================================
+### Simulado 4 - Locadora de Veículos
+### Abra no VS Code com a extensão "REST Client" e clique em "Send Request".
+### Ajuste as datas para dias FUTUROS antes de testar.
+### =====================================================================
+
+@baseUrl = http://localhost:8080
+@auth = Basic avaliador senai123
+
+### 1. Status (público) -> 200
+GET {{baseUrl}}/status
+
+### 2. Sem credenciais -> 401
+GET {{baseUrl}}/veiculos
+
+### 3. Cadastrar veículo -> 201
+POST {{baseUrl}}/veiculos
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "placa": "BRA2E19",
+  "marca": "Volkswagen",
+  "modelo": "Polo",
+  "ano": 2024,
+  "categoria": "INTERMEDIARIO",
+  "valorDiaria": 150.00,
+  "ativo": true
+}
+
+### 4. Cadastrar outro veículo -> 201
+POST {{baseUrl}}/veiculos
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "placa": "ABC1234",
+  "marca": "Fiat",
+  "modelo": "Mobi",
+  "ano": 2022,
+  "categoria": "ECONOMICO",
+  "valorDiaria": 100.00,
+  "ativo": true
+}
+
+### 5. Placa duplicada -> 409
+POST {{baseUrl}}/veiculos
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "placa": "BRA2E19",
+  "marca": "Fiat",
+  "modelo": "Uno",
+  "ano": 2020,
+  "categoria": "ECONOMICO",
+  "valorDiaria": 90.00
+}
+
+### 6. Listar veículos -> 200
+GET {{baseUrl}}/veiculos
+Authorization: {{auth}}
+
+### 7. Filtrar por categoria -> 200
+GET {{baseUrl}}/veiculos?categoria=ECONOMICO
+Authorization: {{auth}}
+
+### 8. Buscar veículo -> 200 (999 -> 404)
+GET {{baseUrl}}/veiculos/1
+Authorization: {{auth}}
+
+### 9. Atualizar veículo -> 200
+PUT {{baseUrl}}/veiculos/1
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "placa": "BRA2E19",
+  "marca": "Volkswagen",
+  "modelo": "Polo Highline",
+  "ano": 2024,
+  "categoria": "INTERMEDIARIO",
+  "valorDiaria": 170.00,
+  "ativo": true
+}
+
+### 10. Registrar locação (3 diárias) -> 201
+POST {{baseUrl}}/locacoes
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "cliente": "Fernanda Lima",
+  "cpfCliente": "12345678901",
+  "dataInicio": "2027-03-10",
+  "dataFim": "2027-03-12",
+  "veiculoId": 1
+}
+
+### 11. Locação de 7 diárias (desconto de 10%) -> 201
+POST {{baseUrl}}/locacoes
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "cliente": "Carlos Souza",
+  "cpfCliente": "98765432100",
+  "dataInicio": "2027-04-01",
+  "dataFim": "2027-04-07",
+  "veiculoId": 2
+}
+
+### 12. Conflito: começa no dia em que a outra termina -> 409
+POST {{baseUrl}}/locacoes
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "cliente": "Outro Cliente",
+  "cpfCliente": "11122233344",
+  "dataInicio": "2027-03-12",
+  "dataFim": "2027-03-14",
+  "veiculoId": 1
+}
+
+### 13. Fim antes do início -> 422
+POST {{baseUrl}}/locacoes
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "cliente": "Outro Cliente",
+  "cpfCliente": "11122233344",
+  "dataInicio": "2027-05-10",
+  "dataFim": "2027-05-09",
+  "veiculoId": 1
+}
+
+### 14. Listar locações -> 200
+GET {{baseUrl}}/locacoes
+Authorization: {{auth}}
+
+### 15. Filtros combinados -> 200
+GET {{baseUrl}}/locacoes?veiculoId=1&status=ATIVA&cpfCliente=12345678901
+Authorization: {{auth}}
+
+### 16. Veículos disponíveis no período -> 200
+GET {{baseUrl}}/veiculos/disponiveis?dataInicio=2027-03-10&dataFim=2027-03-12
+Authorization: {{auth}}
+
+### 17. Disponíveis sem dataFim -> 400
+GET {{baseUrl}}/veiculos/disponiveis?dataInicio=2027-03-10
+Authorization: {{auth}}
+
+### 18. Buscar locação -> 200
+GET {{baseUrl}}/locacoes/1
+Authorization: {{auth}}
+
+### 19. Atualizar locação (não conflita com ela mesma) -> 200
+PUT {{baseUrl}}/locacoes/1
+Authorization: {{auth}}
+Content-Type: application/json
+
+{
+  "cliente": "Fernanda Lima",
+  "cpfCliente": "12345678901",
+  "dataInicio": "2027-03-10",
+  "dataFim": "2027-03-11",
+  "veiculoId": 1
+}
+
+### 20. Finalizar -> 200 (de novo -> 409)
+PATCH {{baseUrl}}/locacoes/1/finalizacao
+Authorization: {{auth}}
+
+### 21. Cancelar -> 200 (de novo -> 409)
+PATCH {{baseUrl}}/locacoes/2/cancelamento
+Authorization: {{auth}}

@@ -1,0 +1,24 @@
+# Saída de compilação do Maven
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# Eclipse / STS
+.classpath
+.project
+.settings/
+.apt_generated
+.factorypath
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
